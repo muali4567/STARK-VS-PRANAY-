@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voting Website</title>
+<style>
+    * {margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif;}
+    body, html {height:100%; display:flex; justify-content:center; align-items:center; background: linear-gradient(135deg,#1f1c2c,#928dab);}
+    .container {width: 90%; max-width: 500px; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius:20px; padding: 30px; text-align:center; color:#fff;}
+    h1 {margin-bottom:20px; font-size:2rem; text-shadow: 1px 1px 5px #000;}
+    button {padding:10px 25px; margin:10px; border:none; border-radius:10px; cursor:pointer; font-weight:bold; transition: all 0.3s ease;}
+    button:hover {transform: scale(1.05);}
+    .candidate {margin:20px 0; display:flex; flex-direction:column; align-items:center;}
+    .candidate img {width:150px; height:150px; border-radius:50%; border:3px solid #fff; object-fit:cover;}
+    .vote-btn {background: linear-gradient(45deg,#ff4d6d,#6b73ff); color:#fff;}
+    .vote-btn:disabled {background: gray; cursor: not-allowed;}
+    #votePage {display:none;}
+    #loading {display:none;}
+    .popup {position: fixed; top:50%; left:50%; transform: translate(-50%, -50%); background: #111; padding:20px 40px; border-radius:15px; display:none; color:#fff; font-weight:bold; z-index:10;}
+    input {padding:10px; border-radius:10px; border:none; width:80%; margin-bottom:20px;}
+</style>
+</head>
+<body>
+
+<div class="popup" id="popup">Vote submitted!</div>
+
+<!-- Login Page -->
+<div class="container" id="loginPage">
+    <h1>Login with Gmail</h1>
+    <input type="email" id="emailInput" placeholder="Enter Gmail" />
+    <button id="loginBtn" style="background:#4285F4; color:#fff;">Login</button>
+</div>
+
+<!-- Loading -->
+<div class="container" id="loading">
+    <h1>Loading...</h1>
+</div>
+
+<!-- Voting Page -->
+<div class="container" id="votePage">
+    <h1>Vote for Your Favorite</h1>
+    <div class="candidate">
+        <img src="https://i.ibb.co/ZRFLM51F/dxd-stark.jpg" alt="DXD Stark">
+        <h2>DXD Stark</h2>
+        <button class="vote-btn" id="vote1">Vote</button>
+        <p>Votes: <span id="count1">0</span></p>
+    </div>
+    <div class="candidate">
+        <img src="https://i.ibb.co/whrQjjQQ/pranay.jpg" alt="Pranay">
+        <h2>Pranay</h2>
+        <button class="vote-btn" id="vote2">Vote</button>
+        <p>Votes: <span id="count2">0</span></p>
+    </div>
+</div>
+
+<script>
+    const loginPage = document.getElementById('loginPage');
+    const votePage = document.getElementById('votePage');
+    const loadingPage = document.getElementById('loading');
+    const popup = document.getElementById('popup');
+    const emailInput = document.getElementById('emailInput');
+
+    const vote1Btn = document.getElementById('vote1');
+    const vote2Btn = document.getElementById('vote2');
+    const count1 = document.getElementById('count1');
+    const count2 = document.getElementById('count2');
+
+    let currentUser = null;
+
+    // Initialize vote counts
+    if(!localStorage.getItem('DXDStark')) localStorage.setItem('DXDStark', '0');
+    if(!localStorage.getItem('Pranay')) localStorage.setItem('Pranay', '0');
+    if(!localStorage.getItem('voters')) localStorage.setItem('voters', JSON.stringify({}));
+
+    function updateCounts(){
+        count1.textContent = localStorage.getItem('DXDStark');
+        count2.textContent = localStorage.getItem('Pranay');
+    }
+
+    updateCounts();
+
+    // Login button
+    document.getElementById('loginBtn').addEventListener('click', ()=>{
+        const email = emailInput.value.trim().toLowerCase();
+        if(!email.endsWith('@gmail.com')){
+            alert('Please enter a valid Gmail address');
+            return;
+        }
+        currentUser = email;
+        loginPage.style.display='none';
+        loadingPage.style.display='block';
+        setTimeout(()=>{
+            loadingPage.style.display='none';
+            votePage.style.display='block';
+            checkVote();
+        }, 1000);
+    });
+
+    function checkVote(){
+        const voters = JSON.parse(localStorage.getItem('voters'));
+        if(voters[currentUser]){
+            vote1Btn.disabled = true;
+            vote2Btn.disabled = true;
+        }
+    }
+
+    function castVote(candidate){
+        const voters = JSON.parse(localStorage.getItem('voters'));
+        if(voters[currentUser]){
+            alert('You already voted');
+            return;
+        }
+        let votes = parseInt(localStorage.getItem(candidate));
+        votes += 1;
+        localStorage.setItem(candidate, votes);
+        voters[currentUser] = candidate;
+        localStorage.setItem('voters', JSON.stringify(voters));
+        vote1Btn.disabled = true;
+        vote2Btn.disabled = true;
+        updateCounts();
+        popup.style.display='block';
+        setTimeout(()=>popup.style.display='none',2000);
+    }
+
+    vote1Btn.addEventListener('click', ()=>castVote('DXDStark'));
+    vote2Btn.addEventListener('click', ()=>castVote('Pranay'));
+</script>
+
+</body>
+</html>
